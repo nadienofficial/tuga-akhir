@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parking Web</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">Parking<span>System</span></div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu Transaksi">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#dashboard" onclick="showMasuk()">Parkir Masuk</a></li>
+        <li><a href="#dashboard" onclick="showKeluar()">Parkir Keluar</a></li>
+        <li><a href="#database">Database</a></li>
+        <li><a href="#" onclick="logoutSystem()" class="btn-logout-nav">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    
+    <section class="hero" id="home">
+      <h1>Sistem Manajemen Parkir Modern & Akurat</h1>
+      <p>Kelola arus masuk dan keluar kendaraan secara real-time dengan penghitungan tarif otomatis terintegrasi.</p>
+      <a href="#dashboard" class="cta-btn" onclick="showMasuk()">Mulai Operasional</a>
+    </section>
+
+    <div class="container" id="dashboard">
+      <h2 class="section-title">Dashboard Operasional</h2>
+      
+      <div class="flex-grid">
+        
+        <div class="card-wrapper hidden-card" id="masuk">
+          <div class="custom-card">
+            <div class="card-icon bg-masuk">IN</div>
+            <h3>Kendaraan Masuk</h3>
+            <p>Catat nomor kendaraan baru yang memasuki area gedung parkir.</p>
+            
+            <div class="card-form">
+              <input type="text" id="nopolMasuk" placeholder="Contoh: B 1234 FTL">
+              <select id="jenis">
+                <option value="Mobil">Mobil</option>
+                <option value="Motor">Motor</option>
+              </select>
+              <button class="card-btn btn-masuk" onclick="vehicleIn()">Cetak Karcis</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-wrapper hidden-card" id="keluar">
+          <div class="custom-card">
+            <div class="card-icon bg-keluar">OUT</div>
+            <h3>Kendaraan Keluar</h3>
+            <p>Proses validasi nopol dan hitung akumulasi biaya parkir.</p>
+            
+            <div class="card-form">
+              <input type="text" id="nopolKeluar" placeholder="Masukkan Plat Nomor">
+              <button class="card-btn btn-keluar" onclick="vehicleOut()">Hitung Biaya</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-wrapper">
+          <div class="custom-card">
+            <div class="card-icon bg-db">INFO</div>
+            <h3>Informasi Tarif</h3>
+            <p>Ketentuan perhitungan tarif aktif saat ini berdasarkan kategori kendaraan:</p>
+            <div style="font-size: 0.85rem; color:#556256; margin-top: 5px;">
+              • Pembulatan durasi ke atas (Maksimal per jam).<br>
+              • Kehilangan tiket dikenakan denda administratif.<br>
+              • Harap kunci ganda kendaraan Anda.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <section id="database" class="container" style="padding-top: 0;">
+      <h2 class="section-title">Database Log Transaksi</h2>
+      
+      <div style="display:flex; gap: 1rem; margin-bottom: 1.5rem; justify-content: flex-end; flex-wrap:wrap;">
+        <button class="card-btn btn-masuk" style="padding:0.6rem 1.5rem;" onclick="lihatDatabase()">Tampilkan Data</button>
+        <button class="card-btn btn-keluar" style="padding:0.6rem 1.5rem;" onclick="hapusDatabase()">Kosongkan Riwayat</button>
+      </div>
+
+      <div class="table-container">
+        <div id="tabelDatabase"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-logo">⚡ ParkSystem</div>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#dashboard" onclick="showMasuk()">Masuk</a>
+        <a href="#dashboard" onclick="showKeluar()">Keluar</a>
+        <a href="#database">Database</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 ParkSystem Dashboard Core. Built with Vanilla Web Tech.
+    </div>
+  </footer>
+
+  <script>
+    // 1. Pengendali Animasi Hamburger Menu Slide Down
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const navLinks = document.getElementById('navLinks');
+
+    hamburgerBtn.addEventListener('click', () => {
+      hamburgerBtn.classList.toggle('active');
+      navLinks.classList.toggle('active');
+    });
+
+    // Otomatis menutup navbar ketika menu link diklik (di layar Mobile)
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        if(window.innerWidth <= 768) {
+          hamburgerBtn.classList.remove('active');
+          navLinks.classList.remove('active');
+        }
+      });
+    });
+
+    // Jalankan render table saat aplikasi pertama kali dibuka
+    window.onload = function() {
+      lihatDatabase();
+    }
+
+    // ==================================================
+    // REVISI BARU: FUNGSI KONTROL VISIBILITAS TRANSAKSI
+    // ==================================================
+    function showMasuk() {
+      document.getElementById('masuk').classList.remove('hidden-card');
+      document.getElementById('keluar').classList.add('hidden-card');
+      
+      // Otomatis smooth scroll menuju section dashboard
+      document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showKeluar() {
+      document.getElementById('masuk').classList.add('hidden-card');
+      document.getElementById('keluar').classList.remove('hidden-card');
+      
+      // Otomatis smooth scroll menuju section dashboard
+      document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 2. Logika Operasional Parkir (Seluruh sistem & localStorage utuh)
+    function vehicleIn() {
+      let nopol = document.getElementById('nopolMasuk').value.trim().toUpperCase();
+      let jenis = document.getElementById('jenis').value;
+
+      if (nopol === '') {
+        alert('Nopol tidak boleh kosong!');
+        return;
+      }
+
+      if (localStorage.getItem(nopol)) {
+        alert('Kendaraan dengan nopol ini sudah ada di dalam area!');
+        return;
+      }
+
+      let sekarang = new Date();
+      let jamMasuk = sekarang.toLocaleTimeString('id-ID');
+      let tanggalMasuk = sekarang.toLocaleDateString('id-ID');
+
+      let dataKendaraan = {
+        nomor : nopol,
+        jenis : jenis,
+        jamMasuk : jamMasuk,
+        tanggalMasuk : tanggalMasuk,
+        waktuMs : Clinical = sekarang.getTime()
+      };
+      localStorage.setItem(nopol, JSON.stringify(dataKendaraan));
+
+      alert (
+        '======= KARCIS PARKIR =======\n' +
+        'Nomor Kendaraan : ' + nopol + '\n' +
+        'Jenis           : ' + jenis   + '\n' +
+        'Tanggal         : ' + tanggalMasuk + '\n' +
+        'Jam Masuk       : ' + jamMasuk + '\n' +
+        '============================='
+      );
+
+      document.getElementById('nopolMasuk').value = '';
+    }
+
+    function vehicleOut() {
+      let nopol = document.getElementById('nopolKeluar').value.trim().toUpperCase();
+
+      if (nopol === '') {
+        alert('Nopol tidak boleh kosong!');
+        return;
+      }
+
+      let dataKendaraan = localStorage.getItem(nopol);
+      if (!dataKendaraan) {
+        alert('Kendaraan dengan nopol ini tidak terdaftar!');
+        return;
+      }
+
+      dataKendaraan = JSON.parse(dataKendaraan);
+      let sekarang = new Date();
+      let jamKeluar = sekarang.toLocaleTimeString('id-ID');
+      let tanggalKeluar = sekarang.toLocaleDateString('id-ID');
+
+      let durasiMs = sekarang.getTime() - dataKendaraan.waktuMs;
+      let durasiJam = Math.ceil(durasiMs / (1000 * 60 * 60));
+      let tarifPerJam = dataKendaraan.jenis === 'Mobil' ? 5000 : 3000;
+      let totalBiaya = durasiJam * tarifPerJam;
+
+      alert (
+        '======= STRUK PARKIR =======\n' +
+        'Nomor Kendaraan : ' + nopol + '\n' +
+        'Jenis           : ' + dataKendaraan.jenis + '\n' +
+        'Tanggal Masuk   : ' + dataKendaraan.tanggalMasuk + '\n' +
+        'Jam Masuk       : ' + dataKendaraan.jamMasuk + '\n' +
+        'Tanggal Keluar  : ' + tanggalKeluar + '\n' +
+        'Jam Keluar      : ' + jamKeluar + '\n' +
+        'Durasi          : ' + durasiJam + ' jam\n' +
+        'Total Biaya     : Rp ' + totalBiaya.toLocaleString('id-ID') + '\n' +
+        '============================='
+      );
+
+      simpanData(dataKendaraan, jamKeluar, durasiJam, totalBiaya);
+      localStorage.removeItem(nopol);
+      document.getElementById('nopolKeluar').value = '';
+      lihatDatabase();
+    }
+
+    function simpanData(dataKendaraan, jamKeluar, durasiJam, totalBiaya) {
+      let dataSimpan = {
+        nomor : dataKendaraan.nomor,
+        jenis : dataKendaraan.jenis,
+        tanggalMasuk : dataKendaraan.tanggalMasuk,
+        jamMasuk : dataKendaraan.jamMasuk,
+        tanggalKeluar : new Date().toLocaleDateString('id-ID'),
+        jamKeluar : jamKeluar,
+        durasiJam : durasiJam,
+        totalBiaya : totalBiaya
+      };
+
+      let riwayat = JSON.parse(localStorage.getItem('riwayatParkir')) || [];
+      riwayat.unshift(dataSimpan);
+      localStorage.setItem('riwayatParkir', JSON.stringify(riwayat));
+    }
+
+    function lihatDatabase() {
+      let riwayat = JSON.parse(localStorage.getItem('riwayatParkir')) || [];
+      let containerTable = document.getElementById('tabelDatabase');
+      
+      if (riwayat.length === 0) {
+        containerTable.innerHTML = '<p style="color:#556256; padding:2rem; text-align:center; font-weight:500;">Belum ada data parkir terkunci di dalam penyimpanan lokal.</p>';
+        return;
+      }
+
+      let tabelHTML = '<table><thead><tr><th>Nomor</th><th>Jenis</th><th>Tanggal Masuk</th><th>Jam Masuk</th><th>Tanggal Keluar</th><th>Jam Keluar</th><th>Durasi</th><th>Total Biaya</th></tr></thead><tbody>';
+      riwayat.forEach(function(data) {
+        tabelHTML += '<tr>' +
+          '<td style="font-weight:600; color:var(--hunter-green);">' + data.nomor + '</td>' +
+          '<td>' + data.jenis + '</td>' +
+          '<td>' + data.tanggalMasuk + '</td>' +
+          '<td>' + data.jamMasuk + '</td>' +
+          '<td>' + data.tanggalKeluar + '</td>' +
+          '<td>' + data.jamKeluar + '</td>' +
+          '<td>' + data.durasiJam + ' jam</td>' +
+          '<td style="color:var(--blushed-brick); font-weight:700;">Rp ' + data.totalBiaya.toLocaleString('id-ID') + '</td>' +
+          '</tr>';
+      });
+      tabelHTML += '</tbody></table>';
+
+      containerTable.innerHTML = tabelHTML;
+    }
+
+    function hapusDatabase() {
+      if (confirm('Apakah Anda yakin ingin membersihkan seluruh data riwayat?')) {
+        localStorage.removeItem('riwayatParkir');
+        lihatDatabase();
+      }
+    }
+
+    // FUNGSI LOGOUT SISTEM
+    function logoutSystem() {
+      let konfirmasi = confirm("Apakah Anda yakin ingin keluar dari sistem?");
+      
+      if (konfirmasi) {
+        window.location.href = 'login.html'; 
+      }
+    }
+  </script>
+</body>
+</html>
